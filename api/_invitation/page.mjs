@@ -277,6 +277,7 @@ export function rendre(m, nonce) {
 <meta name="apple-itunes-app" content="${esc(banniere)}">
 ${balisesOg(m)}
 <link rel="icon" type="image/png" href="/logo.png">
+<link rel="preload" href="/fonts/Unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/invitation/invitation.css?v=${VERSION}">
 <style nonce="${esc(nonce)}">${styleDynamique(m)}</style>
 <script src="/invitation/invitation.js?v=${VERSION}" defer></script>

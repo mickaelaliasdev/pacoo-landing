@@ -41,10 +41,10 @@ test('le fichier d’Apple : servi tel quel, en application/json', () => {
 });
 
 test('les fichiers de la page existent et sont servis', () => {
-  for (const f of ['/invitation/invitation.css', '/invitation/invitation.js', '/fonts/Unbounded-Variable.ttf', '/fonts/GeistMono-Variable.ttf']) {
+  for (const f of ['/invitation/invitation.css', '/invitation/invitation.js', '/fonts/Unbounded-latin.woff2', '/fonts/GeistMono-latin.woff2']) {
     assert.equal(router(f).fichier, f, f);
   }
-  assert.match(router('/fonts/Unbounded-Variable.ttf').entetes['Cache-Control'], /immutable/);
+  assert.match(router('/fonts/Unbounded-latin.woff2').entetes['Cache-Control'], /immutable/);
 });
 
 test('aucune clé dans le dépôt', () => {
