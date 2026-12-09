@@ -42,9 +42,22 @@ const prenomDe = (apercu, langue) => {
   return p || QUELQUUN[langue];
 };
 const guillemets = (langue, s) => (langue === 'fr' ? `« ${s} »` : `“${s}”`);
+// La typographie française dans le message de l'invitant : une espace fine insécable (U+202F) avant ? ! ; : »
+// et après «, pour que « Tu viens ? » ne laisse jamais le « ? » seul sur une ligne. Les espaces présentes
+// deviennent fines ; il en manque une, on l'ajoute (pas après une barre ni un chiffre : adresses, heures).
+const FINE = '\u202F';
+export function typoFr(s) {
+  return s
+    .replace(/[ \u00A0\u202F]+([?!;:»])/g, `${FINE}$1`)
+    .replace(/([^\s\u00A0\u202F?!;:«»\/])([?!;]+|»)/g, `$1${FINE}$2`)
+    .replace(/([^\s\u00A0\u202F?!;:«»\/\d])(:)(?=\s|$)/g, `$1${FINE}$2`)
+    .replace(/«[ \u00A0\u202F]*/g, `«${FINE}`);
+}
 const motDe = (apercu, langue) => {
   const m = typeof apercu?.mot === 'string' ? apercu.mot.trim() : '';
-  return m || TEXTES[langue]['carton.mot'];
+  if (!m) return TEXTES[langue]['carton.mot'];
+  const langueMot = apercu.langue === 'fr' || apercu.langue === 'en' ? apercu.langue : langue;
+  return langueMot === 'fr' ? typoFr(m) : m;
 };
 const titrePack = (pack) => (typeof pack?.titre === 'string' ? pack.titre.trim() : '');
 const slugPack = (pack) => (typeof pack?.slug === 'string' && /^[a-z0-9-]{1,60}$/.test(pack.slug) ? pack.slug : '');

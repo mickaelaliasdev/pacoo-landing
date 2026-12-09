@@ -308,3 +308,16 @@ test('le crédit d\'Apple : une fois sous chaque page qui montre le badge, jamai
   assert.equal(panne.res.status, 503);
   assert.equal(compter(panne.html), 0);
 });
+
+test('la typographie française du message : espace fine insécable, en français seulement', async () => {
+  const { typoFr } = await import('../api/_invitation/page.mjs');
+  const F = ' ';
+  assert.equal(typoFr('Trois questions, une soirée. Tu viens ?'), `Trois questions, une soirée. Tu viens${F}?`);
+  assert.equal(typoFr('Prêt?! Allez; vite: maintenant'), `Prêt${F}?! Allez${F}; vite${F}: maintenant`);
+  assert.equal(typoFr('On dit «ok» ?'), `On dit «${F}ok${F}»${F}?`);
+  assert.equal(typoFr('À 20:30, pacoo.co/?x'), 'À 20:30, pacoo.co/?x');
+  const fr = await visite(`/s/${JETON}`, (f, a) => valide(a.p_langue, { type: 'story', mot: 'Tu viens ?' }));
+  assert.match(fr.html, new RegExp(`Tu viens${F}\\?`));
+  const en = await visite(`/s/${JETON}`, (f, a) => valide(a.p_langue, { type: 'story', langue: 'en', mot: 'You in ?' }), { langue: 'en-US,en;q=0.9' });
+  assert.match(en.html, /You in \?/);
+});
