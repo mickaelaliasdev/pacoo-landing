@@ -54,6 +54,8 @@ h2 { font: 600 10.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: up
 .verite, .note { font-size: 13.5px; color: var(--tx2); margin-top: 12px; text-align: center; text-wrap: balance; }
 .note { margin-top: 10px; }
 .bas { margin-top: 30px; }
+/* Le crédit d'Apple : petit, en texte secondaire, tout en bas. */
+.credit { max-width: 420px; margin: 48px auto 0; font-size: 11px; line-height: 1.4; color: var(--tx2); text-align: center; text-wrap: balance; opacity: .8; }
 .simple .bas { margin-top: 26px; }
 
 /* Les cartes de question (DESIGN.md § 7) : niveau 1 nacre, niveau 2 lumière du pack, niveau 3 nuit cerclée. */

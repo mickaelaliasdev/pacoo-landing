@@ -117,6 +117,8 @@ function bouton(m, cle) {
   return `<a class="badge" href="${STORE}" data-store><span>${T(m, cle)}</span></a>`;
 }
 const android = (m) => `<p class="note">${T(m, 'web.android.pas')}</p>`;
+// Le crédit qu'Apple demande quand le badge paraît : tout en bas, une seule fois (seulement là où le badge se voit).
+const credit = (m, tel = true) => `<footer class="credit${tel ? ' tel' : ''}">${T(m, 'web.credit.apple')}</footer>`;
 
 function face(m) {
   const court = `pacoo.co/${m.channel === 'story' ? 's' : 't'}/${m.jeton.slice(0, 5)}`;
@@ -155,7 +157,7 @@ ${scene(m)}
 <section class="ordi">${m.pack ? `<p class="texte-ordi">${T(m, 'web.ordi.texte', { pack: m.pack, n: m.prenom })}</p>` : ''}${encadreQR(m)}</section>
 ${m.questions.length ? `<section class="tel"><h2>${T(m, 'web.questions')}</h2><div class="liste-q">${m.questions.map((q) => carteQuestion(m, q, 'mq')).join('')}</div></section>` : ''}
 <section class="suite"><h2>${T(m, 'web.ensuite')}</h2>${etapes(m, false)}</section>
-<section class="tel bas">${android(m)}</section></main>`;
+<section class="tel bas">${android(m)}</section></main>${credit(m)}`;
 }
 
 function corpsStory(m) {
@@ -168,7 +170,7 @@ ${scene(m, { questions: false })}
 <section class="ordi"><p class="texte-ordi">${T(m, 'webS.verite', { n: m.prenom })}</p>${encadreQR(m)}</section>
 ${deux.length ? `<section class="tel"><h2>${T(m, 'webS.questions')}</h2><div class="liste-q">${deux.map((q) => carteQuestion(m, q, 'mq')).join('')}</div></section>` : ''}
 <section class="suite"><h2>${T(m, 'web.ensuite')}</h2>${etapes(m, true)}</section>
-<section class="tel bas">${badge(m)}${android(m)}</section></main>`;
+<section class="tel bas">${badge(m)}${android(m)}</section></main>${credit(m)}`;
 }
 
 function corpsCommencee(m) {
@@ -176,7 +178,7 @@ function corpsCommencee(m) {
 <section class="intro"><h1>${T(m, 'web.commencee.titre', { n: m.prenom })}</h1><p class="sous">${T(m, 'web.commencee.texte', { n: m.prenom })}</p></section>
 ${scene(m, { eteint: true })}
 <section class="tel bas">${badge(m)}${android(m)}</section>
-<section class="ordi">${encadreQR(m)}</section></main>`;
+<section class="ordi">${encadreQR(m)}</section></main>${credit(m)}`;
 }
 
 function corpsMorte(m) {
@@ -184,7 +186,7 @@ function corpsMorte(m) {
   return `${logo()}<main class="simple morte">
 <h1>${T(m, 'mort.titre')}</h1><p class="sous">${T(m, 'mort.texte')}</p>
 ${packs ? `<h2>${T(m, 'web.packs')}</h2><div class="packs">${packs}</div>` : ''}
-<section class="bas">${badge(m)}${android(m)}</section></main>`;
+<section class="bas">${badge(m)}${android(m)}</section></main>${credit(m, false)}`;
 }
 
 function corpsPanne(m) {

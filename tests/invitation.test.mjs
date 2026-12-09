@@ -296,3 +296,15 @@ test('le badge officiel d\'Apple : un seul par page, dans la langue de la page',
   assert.equal(compter(story.html), 1);
   assert.match(fr.res.headers.get('content-security-policy'), /img-src 'self' data: https:\/\/toolbox\.marketingtools\.apple\.com;/);
 });
+
+test('le crédit d\'Apple : une fois sous chaque page qui montre le badge, jamais sur la panne', async () => {
+  const compter = (html) => (html.match(/class="credit/g) || []).length;
+  const fr = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue));
+  assert.equal(compter(fr.html), 1);
+  assert.match(fr.html, /Apple et le logo Apple sont des marques d’Apple Inc\., déposées aux États-Unis et dans d’autres pays\./);
+  const en = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue), { langue: 'en-US,en;q=0.9' });
+  assert.match(en.html, /Apple and the Apple logo are trademarks of Apple Inc\., registered in the U\.S\. and other countries\./);
+  const panne = await visite(`/t/${JETON}`, () => { throw new Error('réseau'); });
+  assert.equal(panne.res.status, 503);
+  assert.equal(compter(panne.html), 0);
+});
