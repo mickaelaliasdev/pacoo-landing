@@ -46,8 +46,12 @@ h2 { font: 600 10.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: up
   font: 600 17px/1.2 system-ui, sans-serif; letter-spacing: -.01em; box-shadow: inset 0 1px 0 #fff, 0 8px 22px -8px rgba(255,255,255,.35); }
 .badge svg { flex: none; }
 .badge:focus-visible { outline: 3px solid var(--g2); outline-offset: 3px; }
+/* Le badge officiel d'Apple : 54 px de haut, une marge vide d'un quart de sa hauteur, sans ombre ni fond. */
+.badge-apple { display: block; width: max-content; margin: 14px auto; line-height: 0; border-radius: 9px; }
+.badge-apple img { display: block; height: 54px; width: auto; }
+.badge-apple:focus-visible { outline: 3px solid var(--g2); outline-offset: 3px; }
 .action { margin-top: 22px; }
-.verite, .note { font-size: 13.5px; color: var(--tx2); margin-top: 12px; text-align: center; }
+.verite, .note { font-size: 13.5px; color: var(--tx2); margin-top: 12px; text-align: center; text-wrap: balance; }
 .note { margin-top: 10px; }
 .bas { margin-top: 30px; }
 .simple .bas { margin-top: 26px; }
@@ -81,7 +85,7 @@ h2 { font: 600 10.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: up
 .etapes li:first-child { border-top: 0; }
 .etapes li::before { counter-increment: e; content: counter(e); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   font: 600 13px/1 var(--mono); background: #fff; color: #0B0A12; }
-.etapes small { display: block; color: var(--tx2); font-size: 13.5px; margin-top: 2px; }
+.etapes small { display: block; color: var(--tx2); font-size: 13.5px; margin-top: 2px; text-wrap: balance; }
 
 /* ——— Le carton vivant ——— */
 .scene { position: relative; height: 430px; margin: 20px auto 0; width: 234px; }
@@ -150,9 +154,10 @@ h2 { font: 600 10.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: up
 
 /* « Ce lien ne marche plus » : trois packs */
 .packs { display: flex; gap: 10px; }
-.pk { flex: 1; height: 150px; border-radius: 10px; position: relative; overflow: hidden;
+.pk { flex: 1; container-type: inline-size; height: 150px; border-radius: 10px; position: relative; overflow: hidden;
   background: radial-gradient(90% 60% at 20% 10%, var(--g2), transparent 65%), radial-gradient(70% 50% at 90% 90%, var(--g3), transparent 65%), var(--g1); }
-.pk span { position: absolute; left: 8px; right: 6px; bottom: 10px; font: 800 13px/1.05 var(--titre); text-transform: uppercase; overflow-wrap: anywhere; }
+.pk span { position: absolute; left: 8px; right: 6px; bottom: 10px; font: 800 13px/1.05 var(--titre); font-size: min(13px, 11.5cqi); text-transform: uppercase; overflow-wrap: anywhere; }
+/* À 320 px, la tuile fait ~87 px : le titre rapetisse pour qu'un mot comme MIDNIGHT ne se coupe pas. */
 
 /* Ce qui ne se montre qu'au téléphone, ou qu'à l'ordinateur */
 .ordi { display: none; }

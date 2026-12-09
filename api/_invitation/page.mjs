@@ -90,7 +90,6 @@ export function modele({ prefixe, jeton, langue, lecture, lectureOg, packs, base
 // ——— Les morceaux ———
 const T = (m, cle, vars) => esc(texte(m.langue, cle, vars));
 const PILE = '<svg viewBox="0 0 30 26" aria-hidden="true"><g fill="#fff"><rect x="12" y="2" width="12" height="17" rx="1.5" transform="rotate(21 18 10)" opacity=".34"/><rect x="8" y="3" width="12" height="17" rx="1.5" transform="rotate(10 14 11)" opacity=".62"/><rect x="3" y="5" width="12" height="17" rx="1.5" transform="rotate(-14 9 13)"/></g></svg>';
-const POMME = '<svg width="18" height="21" viewBox="0 0 17 20" aria-hidden="true"><path fill="#0B0A12" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.5 4.8 1.9 5.8 1 7.4c-1.9 3.3-.5 8.1 1.3 10.8.9 1.3 2 2.7 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9c1.5 0 2.4-1.3 3.3-2.6 1-1.5 1.5-3 1.5-3-.1-.1-2.9-1.1-2.9-4.3v-.4ZM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 .1-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg>';
 const QR_PETIT = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/></g><g fill="#fff"><rect x="14" y="14" width="2.6" height="2.6" rx=".5"/><rect x="18.4" y="14" width="2.6" height="2.6" rx=".5"/><rect x="16.2" y="16.2" width="2.6" height="2.6" rx=".5"/><rect x="14" y="18.4" width="2.6" height="2.6" rx=".5"/><rect x="18.4" y="18.4" width="2.6" height="2.6" rx=".5"/></g></svg>';
 const RECHARGE = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0B0A12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4v5h-5"/></svg>';
 
@@ -103,8 +102,19 @@ const niveau = (m, n) => {
 };
 const carteQuestion = (m, q, classe) => `<div class="${classe} n${q.niveau}">${niveau(m, q.niveau)}<p class="q">${esc(q.question)}</p></div>`;
 
-function badge(m, cle = 'web.store', pomme = true) {
-  return `<a class="badge" href="${STORE}" data-store>${pomme ? POMME : ''}<span>${T(m, cle)}</span></a>`;
+// Le badge officiel d'Apple, servi par Apple, non modifié, dans la langue de la page (règles d'Apple :
+// « Use only the badge artwork provided », « Use the preferred black badge », un seul badge par page).
+const BADGE = {
+  fr: { src: 'https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/fr-fr', l: 171 },
+  en: { src: 'https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us', l: 162 },
+};
+function badge(m) {
+  const b = BADGE[m.langue] || BADGE.en;
+  return `<a class="badge-apple" href="${STORE}" data-store><img src="${b.src}" width="${b.l}" height="54" alt="${T(m, 'web.store')}"></a>`;
+}
+// Nos boutons blancs (« Demander à jouer » de la story) : ils mènent aussi à l'App Store.
+function bouton(m, cle) {
+  return `<a class="badge" href="${STORE}" data-store><span>${T(m, cle)}</span></a>`;
 }
 const android = (m) => `<p class="note">${T(m, 'web.android.pas')}</p>`;
 
@@ -145,7 +155,7 @@ ${scene(m)}
 <section class="ordi">${m.pack ? `<p class="texte-ordi">${T(m, 'web.ordi.texte', { pack: m.pack, n: m.prenom })}</p>` : ''}${encadreQR(m)}</section>
 ${m.questions.length ? `<section class="tel"><h2>${T(m, 'web.questions')}</h2><div class="liste-q">${m.questions.map((q) => carteQuestion(m, q, 'mq')).join('')}</div></section>` : ''}
 <section class="suite"><h2>${T(m, 'web.ensuite')}</h2>${etapes(m, false)}</section>
-<section class="tel bas">${badge(m)}${android(m)}</section></main>`;
+<section class="tel bas">${android(m)}</section></main>`;
 }
 
 function corpsStory(m) {
@@ -154,7 +164,7 @@ function corpsStory(m) {
 <section class="intro"><p class="qui">${avatar(m.prenom)}<span>${T(m, 'webS.qui', { n: m.prenom })}</span></p>
 <h1>${T(m, 'webS.titre', { n: m.prenom })}</h1><p class="mot">${esc(guillemets(m.langue, m.mot))}</p></section>
 ${scene(m, { questions: false })}
-<section class="tel action">${badge(m, 'webS.demander', false)}<p class="verite">${T(m, 'webS.verite', { n: m.prenom })}</p></section>
+<section class="tel action">${bouton(m, 'webS.demander')}<p class="verite">${T(m, 'webS.verite', { n: m.prenom })}</p></section>
 <section class="ordi"><p class="texte-ordi">${T(m, 'webS.verite', { n: m.prenom })}</p>${encadreQR(m)}</section>
 ${deux.length ? `<section class="tel"><h2>${T(m, 'webS.questions')}</h2><div class="liste-q">${deux.map((q) => carteQuestion(m, q, 'mq')).join('')}</div></section>` : ''}
 <section class="suite"><h2>${T(m, 'web.ensuite')}</h2>${etapes(m, true)}</section>

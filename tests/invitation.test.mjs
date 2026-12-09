@@ -283,3 +283,16 @@ test('le code QR de l’ordinateur : version 4 pour une adresse d’invitation, 
   const { html } = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue));
   assert.match(html, /<svg class="qr" viewBox="0 0 37 37" role="img" aria-label="Code QR qui ouvre l’invitation sur ton téléphone"/);
 });
+
+test('le badge officiel d\'Apple : un seul par page, dans la langue de la page', async () => {
+  const compter = (html) => (html.match(/class="badge-apple"/g) || []).length;
+  const fr = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue));
+  assert.equal(compter(fr.html), 1);
+  assert.match(fr.html, /download-on-the-app-store\/black\/fr-fr" width="171" height="54" alt="Télécharger dans l’App Store"/);
+  const en = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue), { langue: 'en-US,en;q=0.9' });
+  assert.equal(compter(en.html), 1);
+  assert.match(en.html, /black\/en-us"/);
+  const story = await visite(`/s/${JETON}`, (f, a) => valide(a.p_langue, { type: 'story' }));
+  assert.equal(compter(story.html), 1);
+  assert.match(fr.res.headers.get('content-security-policy'), /img-src 'self' data: https:\/\/toolbox\.marketingtools\.apple\.com;/);
+});

@@ -28,7 +28,7 @@ export function entetes(nonce) {
       "default-src 'none'",
       "script-src 'self'",
       `style-src 'self' 'nonce-${nonce}'`,
-      "img-src 'self' data:",
+      "img-src 'self' data: https://toolbox.marketingtools.apple.com",
       "font-src 'self'",
       'connect-src https://us.i.posthog.com',
       "base-uri 'none'",
