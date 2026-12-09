@@ -40,7 +40,7 @@ export function entetes(nonce) {
 
 export async function traiter(request, env, fetchImpl = fetch) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' } });
   }
   const url = new URL(request.url);
   const { prefixe, jeton } = lireChemin(url);

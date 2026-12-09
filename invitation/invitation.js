@@ -27,10 +27,11 @@
   envoyer('invite_page_view', { channel: d.channel, state: d.state, device, lang: d.lang, surface: 'web' });
 
   // ——— Le badge : copier le lien (l'app le retrouve par « Coller »), puis l'App Store.
+  let compte = false; // un seul invite_store_click par vue, même après un double toucher
   document.querySelectorAll('[data-store]').forEach((a) => {
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      envoyer('invite_store_click', { channel: d.channel, device, surface: 'web' });
+      if (!compte) { compte = true; envoyer('invite_store_click', { channel: d.channel, device, surface: 'web' }); }
       let parti = false;
       const aller = () => { if (!parti) { parti = true; window.location.href = a.href; } };
       if (d.adresse && navigator.clipboard && navigator.clipboard.writeText) {

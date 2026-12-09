@@ -259,6 +259,8 @@ test('HEAD : les en-têtes sans le corps ; POST refusé', async () => {
   assert.equal(html, '');
   const { res: r2 } = await visite(`/t/${JETON}`, () => valide('fr'), { methode: 'POST' });
   assert.equal(r2.status, 405);
+  assert.equal(r2.headers.get('cache-control'), 'no-store');
+  assert.equal(r2.headers.get('referrer-policy'), 'no-referrer');
 });
 
 test('la langue du navigateur', () => {
