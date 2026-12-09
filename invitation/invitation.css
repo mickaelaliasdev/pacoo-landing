@@ -1,0 +1,200 @@
+/* Les pages d'invitation de Pacoo (/t/, /s/). Valeurs reprises de pacoo-app :
+   specs/2026-12-09-invitations/SPEC.md (« Les pages web », « Le moment signature ») et prototype.html.
+   Sombre seulement (DESIGN.md § 2). Les couleurs du pack (--g1, --g2, --g3) arrivent par la page. */
+
+@font-face { font-family: "Unbounded"; src: url("/fonts/Unbounded-Variable.ttf") format("truetype"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --fond: #06050B; --surface: #13111C; --surface2: #1C1A27; --tx2: #A9A5BA;
+  --g1: #3B1EFF; --g2: #FF3EA5; --g3: #FF9A3D;
+  --titre: "Unbounded", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--fond); }
+body { min-height: 100vh; background: var(--fond); color: #fff; font: 400 16px/1.4 system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+/* La lueur du carton est plus large qu'un téléphone : on la coupe au bord de l'écran, jamais de défilement de côté. */
+.page { position: relative; min-height: 100vh; overflow-x: clip;
+  padding: calc(env(safe-area-inset-top) + 14px) max(20px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(20px, env(safe-area-inset-left)); }
+body::before { /* le grain */
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: screen; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a { color: inherit; }
+.logo, main { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
+.logo { display: flex; align-items: center; gap: 8px; font: 800 17px/1 var(--titre); letter-spacing: -.02em; }
+.logo .pile { width: 24px; display: block; }
+.logo .pile svg { display: block; width: 100%; }
+
+h1 { font: 700 30px/1.08 var(--titre); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font: 600 10.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tx2); margin: 34px 0 12px; }
+.qui { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 15px; color: var(--tx2); }
+.intro h1 { margin-top: 12px; }
+.mot { font: 600 19px/1.3 system-ui, sans-serif; letter-spacing: -.015em; margin-top: 10px; overflow-wrap: anywhere; }
+.sous { font-size: 17px; line-height: 1.4; color: var(--tx2); margin-top: 10px; }
+.simple h1, .commencee h1 { margin-top: 28px; }
+
+.av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font: 600 11.5px/1 system-ui; color: #fff; background: radial-gradient(circle at 35% 30%, #FFE6A8, #E0A24B 55%, #9A5A2A); }
+.qui .av { box-shadow: 0 0 0 2px var(--fond); }
+
+/* Le badge (et le bouton de la story) : la pilule blanche, une seule action blanche à la fois. */
+.badge { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 20px; border-radius: 26px;
+  background: linear-gradient(180deg, #fff, #E9E8EF); color: #0B0A12; text-decoration: none; text-align: center;
+  font: 600 17px/1.2 system-ui, sans-serif; letter-spacing: -.01em; box-shadow: inset 0 1px 0 #fff, 0 8px 22px -8px rgba(255,255,255,.35); }
+.badge svg { flex: none; }
+.badge:focus-visible { outline: 3px solid var(--g2); outline-offset: 3px; }
+.action { margin-top: 22px; }
+.verite, .note { font-size: 13.5px; color: var(--tx2); margin-top: 12px; text-align: center; }
+.note { margin-top: 10px; }
+.bas { margin-top: 30px; }
+.simple .bas { margin-top: 26px; }
+
+/* Les cartes de question (DESIGN.md § 7) : niveau 1 nacre, niveau 2 lumière du pack, niveau 3 nuit cerclée. */
+.qc, .mq { border-radius: 22px; padding: 14px 16px 18px; }
+.qc > *, .mq > * { position: relative; z-index: 1; }
+.ct { display: flex; align-items: center; gap: 7px; font: 500 9.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.n1 .ct { opacity: .7; }
+.n3 .ct b { font-weight: 600; background: linear-gradient(90deg, #FF3B6B, #FFB03B, #F6FF5C, #3BFFB0, #3BC4FF, #8A5BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pts { display: inline-flex; gap: 3px; }
+.pts i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .3; }
+.pts i.on { opacity: 1; }
+.q { margin-top: 9px; font: 700 18px/1.17 system-ui, sans-serif; letter-spacing: -.02em; text-wrap: pretty; overflow-wrap: anywhere; }
+.n1 { color: #0B0A12; background: linear-gradient(165deg, #fff, #eef0fb 58%, #f5eefb); position: relative; }
+.n1::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: multiply;
+  background: conic-gradient(from 210deg at 75% 25%, #ff3b6b22, #ffb03b22, #3bffb022, #3bc4ff22, #8a5bff22, #ff3b6b22); }
+.n2 { color: #fff; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3);
+  background: radial-gradient(90% 70% at 8% 0%, color-mix(in srgb, var(--g2) 75%, transparent), transparent 62%), radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--g3) 85%, transparent), transparent 60%), var(--g1); }
+.n2::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(10,4,34,.42), rgba(10,4,34,0) 45%); }
+.n3 { color: #fff; position: relative; background: radial-gradient(80% 50% at 85% 10%, rgba(138,91,255,.22), transparent 70%), #0A0910; }
+.n3::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from 200deg, #FF3B6B, #FFB03B, #F6FF5C, #3BFFB0, #3BC4FF, #8A5BFF, #FF3B6B);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.liste-q { display: flex; flex-direction: column; gap: 10px; }
+
+/* Les étapes */
+.etapes { counter-reset: e; list-style: none; }
+.etapes li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; font-size: 16px; line-height: 1.35; border-top: 1px solid rgba(255,255,255,.08); }
+.etapes li:first-child { border-top: 0; }
+.etapes li::before { counter-increment: e; content: counter(e); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 13px/1 var(--mono); background: #fff; color: #0B0A12; }
+.etapes small { display: block; color: var(--tx2); font-size: 13.5px; margin-top: 2px; }
+
+/* ——— Le carton vivant ——— */
+.scene { position: relative; height: 430px; margin: 20px auto 0; width: 234px; }
+.scene:not(.avec-questions) { height: 360px; }
+.lueur { position: absolute; left: 50%; top: 220px; width: 420px; height: 460px; margin: -230px 0 0 -210px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(40% 38% at 38% 38%, color-mix(in srgb, var(--g2) 70%, transparent), transparent 70%), radial-gradient(45% 42% at 62% 62%, color-mix(in srgb, var(--g1) 85%, transparent), transparent 72%);
+  filter: blur(46px); opacity: .55; animation: respire 4s ease-in-out infinite alternate; }
+@keyframes respire { from { opacity: .42; scale: .95; } to { opacity: .7; scale: 1.05; } }
+.scene:not(.avec-questions) .lueur { top: 180px; }
+.qcs { position: absolute; inset: 0; }
+.qc { position: absolute; left: 50%; top: 0; width: 214px; height: 200px; margin-left: -107px; rotate: var(--r); translate: 0 124px;
+  animation: feuillette 10.5s cubic-bezier(.3, 1.2, .4, 1) infinite; box-shadow: 0 18px 40px -16px rgba(0,0,0,.6); }
+.qc .q { font-size: 16.5px; }
+.qc.n1 { --r: 5deg; margin-left: -98px; animation-delay: -1.5s; }
+.qc.n2 { --r: -4deg; margin-left: -116px; animation-delay: -8.5s; }
+.qc.n3 { --r: 3deg; margin-left: -104px; animation-delay: -5s; }
+@keyframes feuillette { 0% { translate: 0 124px; } 9% { translate: 0 0; } 31% { translate: 0 0; } 39% { translate: 0 124px; } 100% { translate: 0 124px; } }
+.tenu { position: absolute; left: 0; top: 94px; width: 234px; height: 328px; perspective: 1100px; touch-action: pan-y;
+  animation: flotte 3.8s ease-in-out infinite alternate; filter: drop-shadow(0 26px 40px color-mix(in srgb, var(--g1) 55%, transparent)); }
+.scene:not(.avec-questions) .tenu { top: 16px; }
+@keyframes flotte { from { translate: 0 -4px; } to { translate: 0 4px; } }
+.carton { position: absolute; inset: 0; rotate: -3deg; transform-style: preserve-3d;
+  transform: rotateX(calc(var(--ty, 0) * -8deg)) rotateY(calc(var(--tx, 0) * 8deg)); transition: transform .6s cubic-bezier(.3, 1.35, .4, 1); }
+.scene.suit .carton { transition: none; }
+.face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; color: #fff;
+  background: radial-gradient(110% 62% at 12% 4%, var(--g2), transparent 62%), radial-gradient(80% 55% at 96% 82%, var(--g3), transparent 68%), radial-gradient(140% 100% at 50% 45%, var(--g1), #0a0620 96%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.34), inset 0 14px 26px rgba(255,255,255,.18), inset 0 -26px 44px rgba(0,0,0,.36);
+  -webkit-mask: radial-gradient(circle at 0 calc(100% - 49px), #0000 9.5px, #000 10px), radial-gradient(circle at 100% calc(100% - 49px), #0000 9.5px, #000 10px);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at 0 calc(100% - 49px), #0000 9.5px, #000 10px), radial-gradient(circle at 100% calc(100% - 49px), #0000 9.5px, #000 10px);
+  mask-composite: intersect; }
+.face > * { position: absolute; }
+.face .holo { inset: -45%; mix-blend-mode: overlay; opacity: .55; filter: hue-rotate(calc(var(--tx, 0) * 80deg));
+  background: conic-gradient(from 20deg at 60% 40%, #ff3b6b, #ffb03b, #f6ff5c, #3bffb0, #3bc4ff, #8a5bff, #ff3bd4, #ff3b6b); animation: tourne 11s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.face .rayures { inset: 0; mix-blend-mode: screen; opacity: .55; background: repeating-linear-gradient(112deg, rgba(255,255,255,.12) 0 1px, transparent 1px 4px); }
+.face .spec { inset: 0; mix-blend-mode: screen; background: radial-gradient(60% 40% at calc(50% + var(--tx, 0) * 34%) calc(26% + var(--ty, 0) * 28%), rgba(255,255,255,.3), transparent 70%); }
+.face .reflet { inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.28) 47%, transparent 58%); translate: -80% 0; animation: reflet 4.5s ease-in-out infinite; }
+@keyframes reflet { 0%, 55% { translate: -80% 0; } 85%, 100% { translate: 80% 0; } }
+.face .voile { left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(transparent, rgba(10,4,34,.58) 60%); }
+.face .haut { left: 18px; right: 16px; top: 18px; display: flex; align-items: center; gap: 8px; font: 500 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+.face .haut .av { width: 24px; height: 24px; font-size: 11px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
+.face .haut .qui { overflow: hidden; text-overflow: ellipsis; margin: 0; color: #fff; font-size: inherit; display: block; }
+.face .haut .pile { margin-left: auto; width: 24px; flex: none; }
+.face .haut .pile svg { display: block; width: 24px; }
+.face .mot { left: 18px; right: 18px; top: 62px; margin: 0; font: 700 22px/1.17 system-ui, sans-serif; letter-spacing: -.022em; text-wrap: pretty;
+  text-shadow: 0 1px 14px rgba(10,4,34,.25); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.face .nom { left: 17px; right: 14px; bottom: 86px; font: 800 31px/1.02 var(--titre); letter-spacing: -.02em; text-transform: uppercase; overflow-wrap: anywhere; }
+.face .mentions { left: 18px; bottom: 68px; font: 500 9.5px/1 var(--mono); letter-spacing: .16em; opacity: .85; text-transform: uppercase; }
+.face .couture { left: 12px; right: 12px; bottom: 48px; height: 2px; background: rgba(255,255,255,.7);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 10px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 10px); }
+.face .liseg, .face .lised { bottom: 39px; width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 10px 1px rgba(255,255,255,.12); }
+.face .liseg { left: -10px; } .face .lised { right: -10px; }
+.face .talon { left: 18px; right: 16px; bottom: 0; height: 48px; display: flex; align-items: center; justify-content: space-between;
+  font: 500 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.88); }
+.face .talon svg { display: block; opacity: .9; }
+/* Le carton éteint (table déjà commencée) */
+.scene.eteint .face { filter: saturate(.15) brightness(.55); }
+.scene.eteint .tenu { filter: none; animation: none; }
+.scene.eteint .lueur { opacity: .2; animation: none; }
+.scene.eteint .holo, .scene.eteint .reflet { animation: none; }
+
+/* La story : le carton à 86 % */
+.story .scene { width: 234px; height: 330px; }
+.story .scene .tenu { scale: .86; transform-origin: 50% 0; }
+
+/* « Ce lien ne marche plus » : trois packs */
+.packs { display: flex; gap: 10px; }
+.pk { flex: 1; height: 150px; border-radius: 10px; position: relative; overflow: hidden;
+  background: radial-gradient(90% 60% at 20% 10%, var(--g2), transparent 65%), radial-gradient(70% 50% at 90% 90%, var(--g3), transparent 65%), var(--g1); }
+.pk span { position: absolute; left: 8px; right: 6px; bottom: 10px; font: 800 13px/1.05 var(--titre); text-transform: uppercase; overflow-wrap: anywhere; }
+
+/* Ce qui ne se montre qu'au téléphone, ou qu'à l'ordinateur */
+.ordi { display: none; }
+
+/* Le code QR à l'ordinateur */
+.encadre-qr { display: flex; gap: 28px; align-items: center; margin-top: 34px; padding: 20px; border-radius: 22px; background: var(--surface); }
+.encadre-qr .qr { width: 128px; height: 128px; flex: none; border-radius: 16px; background: #fff; padding: 6px; display: block; }
+.encadre-qr b { font: 600 18px/1.3 system-ui, sans-serif; }
+.encadre-qr p { font-size: 15px; color: var(--tx2); margin-top: 4px; line-height: 1.4; }
+.texte-ordi { margin-top: 16px; font-size: 18px; line-height: 1.45; color: #D9D6E4; }
+
+/* ——— L'ordinateur (1024 px et plus) : deux colonnes, le carton à 145 % à gauche ——— */
+@media (min-width: 1024px) {
+  .page { padding: 28px 80px 60px; }
+  .logo { max-width: 1120px; font-size: 19px; }
+  .logo .pile { width: 26px; }
+  .tel { display: none; }
+  .ordi { display: block; }
+  .grille { max-width: 1120px; display: grid; grid-template-columns: 470px minmax(0, 500px); column-gap: 70px; align-items: start; justify-content: center; }
+  .grille > .scene { grid-column: 1; grid-row: 1 / span 4; margin: 42px auto 0; transform: scale(1.45); transform-origin: 50% 0; margin-bottom: 200px; }
+  .grille > :not(.scene) { grid-column: 2; }
+  .grille > .scene:not(.avec-questions) { margin-top: 110px; }
+  .grille .intro { margin-top: 90px; }
+  .qui { font-size: 17px; }
+  .qui .av { width: 44px; height: 44px; font-size: 17px; }
+  .lien .titre-mot, .story h1, .commencee h1 { font-size: 40px; margin-top: 18px; }
+  .suite h2 { display: none; }
+  .suite .etapes { margin-top: 26px; }
+  .commencee .intro { margin-top: 120px; }
+  .simple { max-width: 560px; padding-top: 60px; }
+}
+
+/* Texte agrandi : rien ne se coupe, rien ne défile de côté. */
+@media (max-width: 359px) {
+  h1 { font-size: 26px; }
+  .encadre-qr { flex-direction: column; }
+}
+
+/* Réduire les animations : le carton immobile, la question de niveau 1 sortie. */
+@media (prefers-reduced-motion: reduce) {
+  .tenu, .qc, .lueur, .holo, .reflet { animation: none !important; }
+  .reflet { display: none; }
+  .qc.n1 { translate: 0 0; }
+  .carton { transition: none; transform: none; }
+}

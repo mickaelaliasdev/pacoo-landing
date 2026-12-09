@@ -1,5 +1,21 @@
 {
+  "headers": [
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "headers": [{ "key": "Content-Type", "value": "application/json" }]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/invitation/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+    }
+  ],
   "rewrites": [
+    { "source": "/t/:jeton", "destination": "/api/invitation?p=t&jeton=:jeton" },
+    { "source": "/s/:jeton", "destination": "/api/invitation?p=s&jeton=:jeton" },
     { "source": "/cgu", "destination": "/cgu.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/(.*)", "destination": "/" }
