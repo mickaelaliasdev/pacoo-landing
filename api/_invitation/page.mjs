@@ -229,7 +229,7 @@ function balisesOg(m) {
     let titre = texte(L, 'partage.apercu.titre', { n: m.og.prenom, pack: m.og.pack });
     if (!m.og.pack || [...titre].length > 60) titre = texte(L, 'web.qui', { n: m.og.prenom });
     const description = texte(L, 'partage.apercu.description', { n: m.og.prenom, pack: m.og.pack }).replace(/^ · /, '');
-    const image = m.slug && IMAGES_OG.has(`${m.slug}-${L}`) ? `/og/${m.slug}-${L}.png` : IMAGE_GENERIQUE;
+    const image = m.slug && IMAGES_OG.has(`${m.slug}-${L}`) ? `/og/${m.slug}-${L}.jpg` : IMAGE_GENERIQUE;
     meta('og:title', titre);
     meta('og:description', description);
     meta('og:type', 'website');

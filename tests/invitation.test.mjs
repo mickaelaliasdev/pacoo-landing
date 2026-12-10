@@ -112,7 +112,7 @@ test('Open Graph : présent dans le HTML brut, dans la langue de l’invitant', 
   assert.equal(meta(html, 'og:description'), 'Minuit passé · 15 cartes, 3 niveaux. Tu joues gratuitement au pack de Léa.');
   assert.equal(meta(html, 'og:type'), 'website');
   assert.equal(meta(html, 'og:url'), `https://www.pacoo.co/t/${JETON}`);
-  assert.equal(meta(html, 'og:image'), 'https://www.pacoo.co/og-image.png');
+  assert.equal(meta(html, 'og:image'), 'https://www.pacoo.co/og/minuit-passe-fr.jpg');
   assert.equal(meta(html, 'og:locale'), 'fr_FR');
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
 });
@@ -320,4 +320,29 @@ test('la typographie française du message : espace fine insécable, en françai
   assert.match(fr.html, new RegExp(`Tu viens${F}\\?`));
   const en = await visite(`/s/${JETON}`, (f, a) => valide(a.p_langue, { type: 'story', langue: 'en', mot: 'You in ?' }), { langue: 'en-US,en;q=0.9' });
   assert.match(en.html, /You in \?/);
+});
+
+test('image d’aperçu : celle du pack dans la langue de l’invitant, sinon l’image du site', async () => {
+  const en = await visite(`/t/${JETON}`, (f, a) => ({ ...valide(a.p_langue), langue: 'en' }));
+  assert.equal(meta(en.html, 'og:image'), 'https://www.pacoo.co/og/minuit-passe-en.jpg');
+  const inconnu = await visite(`/t/${JETON}`, (f, a) => ({ ...valide(a.p_langue), pack: { ...PACK, slug: 'pack-futur' } }));
+  assert.equal(meta(inconnu.html, 'og:image'), 'https://www.pacoo.co/og-image.png');
+});
+
+test('chaque image d’aperçu déclarée existe, en 1200 × 630, et pèse moins de 300 ko', async () => {
+  const { IMAGES_OG } = await import('../api/_invitation/og.mjs');
+  const { readFileSync } = await import('node:fs');
+  assert.ok(IMAGES_OG.size >= 10);
+  for (const nom of IMAGES_OG) {
+    const octets = readFileSync(new URL(`../og/${nom}.jpg`, import.meta.url));
+    assert.ok(octets.length < 300_000, `${nom} : ${octets.length} octets`);
+    assert.equal(octets[0], 0xff); assert.equal(octets[1], 0xd8, `${nom} est un JPEG`);
+    let i = 2; let taille = null;
+    while (i < octets.length) {
+      const marque = octets[i + 1]; const long = octets.readUInt16BE(i + 2);
+      if (marque >= 0xc0 && marque <= 0xc2) { taille = [octets.readUInt16BE(i + 7), octets.readUInt16BE(i + 5)]; break; }
+      i += 2 + long;
+    }
+    assert.deepEqual(taille, [1200, 630], nom);
+  }
 });
