@@ -48,6 +48,25 @@ export const TEXTES = {
     "carton.mentions": "15 cartes · 3 niveaux",
     "partage.apercu.titre": "{n} t’invite à jouer · {pack}",
     "partage.apercu.description": "{pack} · 15 cartes, 3 niveaux. Tu joues gratuitement au pack de {n}.",
+    // Sans prénom (TEXTES.md, « Sans prénom », 10 déc.) : aucun nom, jamais le pseudo.
+    "carton.qui.sansNom": "On t’invite",
+    "partage.apercu.description.sansNom": "{pack} · 15 cartes, 3 niveaux. Tu joues gratuitement à ce pack.",
+    "partage.apercu.titre.sansNom": "On t’invite à jouer · {pack}",
+    "web.alt.carton.sansNom": "Invitation à jouer : {pack}",
+    "web.commencee.texte.sansNom": "Installe Pacoo : tu pourras demander à jouer à deux.",
+    "web.commencee.titre.sansNom": "La table a déjà commencé",
+    "web.etape3.ligne.sansNom": "Tu joues gratuitement à ce pack.",
+    "web.etape3.sansNom": "Tu arrives à la table",
+    "web.ordi.texte.sansNom": "{pack}, 15 cartes pour mieux se connaître, en trois niveaux. Tu joues gratuitement à ce pack, chacun sur son téléphone.",
+    "web.qui.sansNom": "On t’invite à jouer",
+    "web.t.onglet.sansNom": "On t’invite à jouer · Pacoo",
+    "web.verite.sansNom": "Gratuit · Tu arrives directement à la table.",
+    "webS.etape3.ligne.sansNom": "Si la réponse est oui, vous jouez.",
+    "webS.etape3.sansNom": "Ta demande part",
+    "webS.onglet.sansNom": "Viens jouer · Pacoo",
+    "webS.qui.sansNom": "Depuis une story",
+    "webS.titre.sansNom": "Viens jouer",
+    "webS.verite.sansNom": "La personne qui t’invite accepte ou refuse chaque demande.",
   },
   en: {
     "web.t.onglet": "{n} invited you to play · Pacoo",
@@ -92,6 +111,25 @@ export const TEXTES = {
     "carton.mentions": "15 cards · 3 levels",
     "partage.apercu.titre": "{n} invited you to play · {pack}",
     "partage.apercu.description": "{pack} · 15 cards, 3 levels. You’re playing {n}’s pack for free.",
+    // Without a first name (TEXTES.md, Dec 10): no name, never the username.
+    "carton.qui.sansNom": "You’re invited",
+    "partage.apercu.description.sansNom": "{pack} · 15 cards, 3 levels. You’re playing this pack for free.",
+    "partage.apercu.titre.sansNom": "You’re invited to play · {pack}",
+    "web.alt.carton.sansNom": "Invitation to play: {pack}",
+    "web.commencee.texte.sansNom": "Install Pacoo, and you can ask to play one-on-one.",
+    "web.commencee.titre.sansNom": "The table has already started",
+    "web.etape3.ligne.sansNom": "You play this pack for free.",
+    "web.etape3.sansNom": "You land at the table",
+    "web.ordi.texte.sansNom": "{pack}: 15 cards to really get to know each other, in three levels. You’re playing this pack for free, each on your own phone.",
+    "web.qui.sansNom": "You’re invited to play",
+    "web.t.onglet.sansNom": "You’re invited to play · Pacoo",
+    "web.verite.sansNom": "Free · You land right at the table.",
+    "webS.etape3.ligne.sansNom": "If the answer is yes, you play together.",
+    "webS.etape3.sansNom": "Your request is sent",
+    "webS.onglet.sansNom": "Come and play · Pacoo",
+    "webS.qui.sansNom": "From a story",
+    "webS.titre.sansNom": "Come and play",
+    "webS.verite.sansNom": "The person inviting you accepts or declines each request.",
   },
 };
 
@@ -101,11 +139,14 @@ export const NIVEAUX = {
   en: ['Warm-up', 'Closer', 'Unfiltered'],
 };
 
-// Sans prénom utilisable (TEXTES.md, « Comment lire »).
-export const QUELQUUN = { fr: 'Quelqu’un', en: 'Someone' };
-
 // Remplace {n} et {pack} ; le résultat est du texte brut, à échapper avant d'entrer dans le HTML.
+// Un prénom vide ({n} donné mais vide) prend la variante « .sansNom » de la clé : hors de l'app, aucun nom
+// et jamais le pseudo (SPEC E17, décision de Mickael du 10 déc. 2026). Une clé qui nomme sans variante lève.
 export function texte(langue, cle, vars = {}) {
+  if ('n' in vars && !vars.n) {
+    if (TEXTES.en[`${cle}.sansNom`] === undefined) throw new Error(`texte sans variante sans nom : ${cle}`);
+    cle = `${cle}.sansNom`;
+  }
   const modele = TEXTES[langue]?.[cle] ?? TEXTES.en[cle];
   if (modele === undefined) throw new Error(`texte inconnu : ${cle}`);
   return modele.replace(/\{(n|pack)\}/g, (_, v) => vars[v] ?? '');

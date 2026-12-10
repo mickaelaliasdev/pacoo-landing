@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { traiter } from '../api/_invitation/traiter.mjs';
+import { TEXTES, texte } from '../api/_invitation/textes.mjs';
 import { langueDe, esc } from '../api/_invitation/page.mjs';
 import { qrSvg, matriceQR } from '../api/_invitation/qr.mjs';
 
@@ -141,8 +142,8 @@ test('le message de Tom, le prénom absent et le titre trop long', async () => {
   const long = { ...PACK, titre: 'Un nom de pack de trente lettr' };
   const { html } = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue, { mot: 'Viens jouer', invitant: { prenom: '  ' } }));
   assert.match(html, /« Viens jouer »/);
-  assert.match(html, /Quelqu’un t’invite à jouer/);
-  assert.equal(meta(html, 'og:title'), 'Quelqu’un t’invite à jouer · Minuit passé');
+  assert.match(html, /On t’invite à jouer/);
+  assert.equal(meta(html, 'og:title'), 'On t’invite à jouer · Minuit passé');
   const r2 = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue, { invitant: { prenom: 'Marie-Hélène' }, pack: long }));
   assert.equal(meta(r2.html, 'og:title'), 'Marie-Hélène t’invite à jouer', 'au-delà de 60 caractères, le titre perd le pack');
   const r3 = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue, { pack: long }));
@@ -345,4 +346,90 @@ test('chaque image d’aperçu déclarée existe, en 1200 × 630, et pèse moins
     }
     assert.deepEqual(taille, [1200, 630], nom);
   }
+});
+
+// ——— Sans prénom (SPEC E17, TEXTES.md « Sans prénom », décision de Mickael du 10 déc. 2026) :
+// hors de l'app, aucun nom et jamais le pseudo.
+const titre = (html) => html.match(/<title>([^<]*)<\/title>/)[1];
+const SANS_NOM = [undefined, null, '', '   ', 42];
+const anonyme = (prenom) => (prenom === undefined ? { pseudo: 'micka6' } : { prenom, pseudo: 'micka6' });
+
+test('sans prénom : chaque texte qui nomme a sa variante sans nom, dans les deux langues', () => {
+  for (const L of ['fr', 'en']) {
+    for (const [cle, modele] of Object.entries(TEXTES[L])) {
+      if (cle.endsWith('.sansNom')) {
+        assert.doesNotMatch(modele, /\{n\}/, `${L} ${cle} ne nomme personne`);
+        assert.ok(TEXTES[L][cle.slice(0, -'.sansNom'.length)] !== undefined, `${L} ${cle} a sa clé d'origine`);
+      } else if (modele.includes('{n}')) {
+        assert.ok(TEXTES[L][`${cle}.sansNom`], `${L} ${cle} a une variante sans nom`);
+      }
+    }
+  }
+  assert.equal(texte('fr', 'web.qui', { n: '' }), 'On t’invite à jouer');
+  assert.equal(texte('en', 'web.qui', { n: '' }), 'You’re invited to play');
+  assert.equal(texte('fr', 'web.qui', { n: 'Léa' }), 'Léa t’invite à jouer', 'un prénom présent ne change rien');
+  assert.throws(() => texte('fr', 'web.etape1', { n: '' }), /sans variante/);
+});
+
+test('sans prénom, lien en français : aucun nom, aucun pseudo, aucun visage, partout', async () => {
+  for (const prenom of SANS_NOM) {
+    const { html } = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue, { invitant: anonyme(prenom) }));
+    assert.equal(titre(html), 'On t’invite à jouer · Pacoo', String(prenom));
+    assert.match(html, /<span>On t’invite à jouer<\/span>/);
+    assert.match(html, /<span class="qui">On t’invite<\/span>/, 'la face du carton');
+    assert.match(html, /aria-label="Invitation à jouer\u00a0: Minuit passé"/);
+    assert.match(html, /Gratuit · Tu arrives directement à la table\./);
+    assert.match(html, /Tu arrives à la table<small>Tu joues gratuitement à ce pack\.<\/small>/);
+    assert.match(html, /Tu joues gratuitement à ce pack, chacun sur son téléphone\./, 'la version ordinateur');
+    assert.equal(meta(html, 'og:title'), 'On t’invite à jouer · Minuit passé');
+    assert.equal(meta(html, 'og:description'), 'Minuit passé · 15 cartes, 3 niveaux. Tu joues gratuitement à ce pack.');
+    assert.equal(meta(html, 'og:image:alt'), 'Invitation à jouer\u00a0: Minuit passé');
+    assert.doesNotMatch(html, /micka6|Quelqu|Someone|undefined|null|class="av"/i);
+  }
+});
+
+test('sans prénom, lien en anglais (corps et aperçu)', async () => {
+  const { html } = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue, { langue: 'en', invitant: anonyme('') }), { langue: 'en-US,en;q=0.9' });
+  assert.equal(titre(html), 'You’re invited to play · Pacoo');
+  assert.match(html, /<span>You’re invited to play<\/span>/);
+  assert.match(html, /<span class="qui">You’re invited<\/span>/);
+  assert.match(html, /aria-label="Invitation to play: After Midnight"/);
+  assert.match(html, /Free · You land right at the table\./);
+  assert.match(html, /You land at the table<small>You play this pack for free\.<\/small>/);
+  assert.match(html, /You’re playing this pack for free, each on your own phone\./);
+  assert.equal(meta(html, 'og:title'), 'You’re invited to play · After Midnight');
+  assert.equal(meta(html, 'og:description'), 'After Midnight · 15 cards, 3 levels. You’re playing this pack for free.');
+  assert.doesNotMatch(html, /micka6|Quelqu|Someone|class="av"/i);
+});
+
+test('sans prénom : la story et la table commencée, dans les deux langues', async () => {
+  const fr = await visite(`/s/${JETON}`, (f, a) => valide(a.p_langue, { type: 'story', invitant: anonyme('') }));
+  assert.equal(titre(fr.html), 'Viens jouer · Pacoo');
+  assert.match(fr.html, /<span>Depuis une story<\/span>/);
+  assert.match(fr.html, /<h1>Viens jouer<\/h1>/);
+  assert.match(fr.html, /La personne qui t’invite accepte ou refuse chaque demande\./);
+  assert.match(fr.html, /Ta demande part<small>Si la réponse est oui, vous jouez\.<\/small>/);
+  assert.doesNotMatch(fr.html, /micka6|Quelqu|class="av"/i);
+  const en = await visite(`/s/${JETON}`, (f, a) => valide(a.p_langue, { type: 'story', langue: 'en', invitant: anonyme(null) }), { langue: 'en-US,en;q=0.9' });
+  assert.equal(titre(en.html), 'Come and play · Pacoo');
+  assert.match(en.html, /<span>From a story<\/span>/);
+  assert.match(en.html, /<h1>Come and play<\/h1>/);
+  assert.match(en.html, /The person inviting you accepts or declines each request\./);
+  assert.match(en.html, /Your request is sent<small>If the answer is yes, you play together\.<\/small>/);
+  assert.doesNotMatch(en.html, /micka6|Someone|class="av"/i);
+  const commencee = (L) => (f, a) => ({ ok: true, etat: 'commencee', type: 'lien', invitant: anonyme(' '), langue: L, mot: null, pack: a.p_langue === 'fr' ? PACK : PACK_EN });
+  const cf = await visite(`/t/${JETON}`, commencee('fr'));
+  assert.match(cf.html, /<h1>La table a déjà commencé<\/h1><p class="sous">Installe Pacoo\u00a0: tu pourras demander à jouer à deux\.<\/p>/);
+  assert.equal(titre(cf.html), 'On t’invite à jouer · Pacoo');
+  const ce = await visite(`/t/${JETON}`, commencee('en'), { langue: 'en-US,en;q=0.9' });
+  assert.match(ce.html, /<h1>The table has already started<\/h1><p class="sous">Install Pacoo, and you can ask to play one-on-one\.<\/p>/);
+  for (const h of [cf.html, ce.html]) assert.doesNotMatch(h, /micka6|Quelqu|Someone|class="av"/i);
+});
+
+test('un prénom présent ne change rien, même si le pseudo est là', async () => {
+  const { html } = await visite(`/t/${JETON}`, (f, a) => valide(a.p_langue, { invitant: { prenom: ' Léa ', pseudo: 'lea_92' } }));
+  assert.equal(titre(html), 'Léa t’invite à jouer · Pacoo');
+  assert.match(html, /<span class="av" aria-hidden="true">L<\/span>/);
+  assert.equal(meta(html, 'og:title'), 'Léa t’invite à jouer · Minuit passé');
+  assert.doesNotMatch(html, /lea_92/);
 });
