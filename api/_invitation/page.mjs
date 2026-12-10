@@ -3,7 +3,7 @@
 // pack, questions) passe par esc() avant d'entrer dans le texte ou dans un attribut.
 // Spécification : pacoo-app, specs/2026-12-09-invitations/SPEC.md « Les pages web » et prototype.html.
 
-import { TEXTES, NIVEAUX, QUELQUUN, texte } from './textes.mjs';
+import { TEXTES, NIVEAUX, texte } from './textes.mjs';
 import { IMAGES_OG, IMAGE_GENERIQUE } from './og.mjs';
 import { qrSvg } from './qr.mjs';
 
@@ -37,10 +37,9 @@ function teintes(pack) {
   const t = pack?.teintes || {};
   return { g1: hex(t.g1) || TEINTES_DEFAUT.g1, g2: hex(t.g2) || TEINTES_DEFAUT.g2, g3: hex(t.g3) || TEINTES_DEFAUT.g3 };
 }
-const prenomDe = (apercu, langue) => {
-  const p = typeof apercu?.invitant?.prenom === 'string' ? apercu.invitant.prenom.trim() : '';
-  return p || QUELQUUN[langue];
-};
+// Le prénom de l'invitant, ou '' s'il est vide, absent ou fait d'espaces : les textes prennent alors leur
+// variante sans nom (textes.mjs). Seul `invitant.prenom` est lu : jamais le pseudo (SPEC E17).
+const prenomDe = (apercu) => (typeof apercu?.invitant?.prenom === 'string' ? apercu.invitant.prenom.trim() : '');
 const guillemets = (langue, s) => (langue === 'fr' ? `« ${s} »` : `“${s}”`);
 // La typographie française dans le message de l'invitant : une espace fine insécable (U+202F) avant ? ! ; : »
 // et après «, pour que « Tu viens ? » ne laisse jamais le « ? » seul sur une ligne. Les espaces présentes
@@ -88,7 +87,7 @@ export function modele({ prefixe, jeton, langue, lecture, lectureOg, packs, base
     state: a.etat === 'commencee' ? 'started' : 'valid',
     channel: type === 'story' ? 'story' : type === 'qr' ? 'qr' : 'link',
     adresse,
-    prenom: prenomDe(a, langue),
+    prenom: prenomDe(a),
     mot: motDe(a, langue),
     pack: titrePack(a.pack),
     slug: slugPack(a.pack),
@@ -96,7 +95,7 @@ export function modele({ prefixe, jeton, langue, lecture, lectureOg, packs, base
     questions: (Array.isArray(a.questions) ? a.questions : [])
       .filter((q) => [1, 2, 3].includes(q?.niveau) && typeof q.question === 'string')
       .slice(0, 3),
-    og: { langue: ogLangue, prenom: prenomDe(og, ogLangue), pack: titrePack(og.pack) || titrePack(a.pack) },
+    og: { langue: ogLangue, prenom: prenomDe(og), pack: titrePack(og.pack) || titrePack(a.pack) },
   };
 }
 
@@ -107,7 +106,8 @@ const QR_PETIT = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="t
 const RECHARGE = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0B0A12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4v5h-5"/></svg>';
 
 const logo = () => `<header class="logo"><span class="pile">${PILE}</span>pacoo</header>`;
-const avatar = (prenom) => `<span class="av" aria-hidden="true">${esc([...prenom][0].toUpperCase())}</span>`;
+// Le visage : l'initiale du prénom ; sans prénom, aucun visage (pas d'initiale tirée du pseudo).
+const avatar = (prenom) => (prenom ? `<span class="av" aria-hidden="true">${esc([...prenom][0].toUpperCase())}</span>` : '');
 const points = (n) => `<span class="pts" aria-hidden="true">${[1, 2, 3].map((i) => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
 const niveau = (m, n) => {
   const nom = esc(NIVEAUX[m.langue][n - 1]);
