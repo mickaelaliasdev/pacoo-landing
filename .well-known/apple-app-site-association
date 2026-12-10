@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["V6L8U758HZ.com.pacoo.app", "V6L8U758HZ.com.pacoo.app.dev"],
+        "components": [{ "/": "/t/*" }, { "/": "/s/*" }]
+      }
+    ]
+  }
+}
