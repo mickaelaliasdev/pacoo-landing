@@ -57,12 +57,12 @@ export async function traiter(request, env, fetchImpl = fetch) {
   } else {
     lecture = await lireApercu(bases, jeton, langue, fetchImpl);
     const a = lecture.apercu;
-    if (a && (a.etat === 'valide' || a.etat === 'commencee') && (a.langue === 'fr' || a.langue === 'en') && a.langue !== langue) {
+    if (a && a.etat === 'valide' && (a.langue === 'fr' || a.langue === 'en') && a.langue !== langue) {
       // L'aperçu des messageries parle la langue de l'invitant (NOTE § 3, point 3).
       lectureOg = await lireApercu([lecture.base], jeton, a.langue, fetchImpl);
     }
   }
-  if (bienForme && lecture.apercu && lecture.apercu.etat !== 'valide' && lecture.apercu.etat !== 'commencee' && lecture.base) {
+  if (bienForme && lecture.apercu && lecture.apercu.etat !== 'valide' && lecture.base) {
     packs = await lirePacks(lecture.base, langue, fetchImpl);
   }
 
