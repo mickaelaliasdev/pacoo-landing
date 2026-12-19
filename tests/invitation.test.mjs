@@ -172,14 +172,22 @@ test('story valide : « Joue avec Léa », « Demander à jouer », deux questio
   assert.equal(meta(html, 'og:url'), `https://www.pacoo.co/s/${JETON}`);
 });
 
-test('table déjà commencée', async () => {
-  const { res, html } = await visite(`/t/${JETON}`, (f, a) => ({ ok: true, etat: 'commencee', type: 'lien', invitant: { prenom: 'Léa' }, langue: 'fr', mot: null, pack: PACK }));
+test('une table déjà commencée : le lien reste une page « lien » (table ouverte)', async () => {
+  const { res, html } = await visite(`/t/${JETON}`, (f, a) => ({ ok: true, etat: 'valide', type: 'lien', invitant: { prenom: 'Léa' }, langue: 'fr', mot: null, pack: PACK }));
   assert.equal(res.status, 200);
-  assert.match(html, /La table de Léa a déjà commencé/);
-  assert.match(html, /Installe Pacoo : tu pourras demander à Léa de jouer à deux\./);
-  assert.match(html, /class="scene eteint"/);
-  assert.match(html, /data-state="started"/);
+  assert.match(html, /data-state="valid"/);
+  assert.doesNotMatch(html, /déjà commencé|class="scene eteint"|data-state="started"/);
   assert.ok(meta(html, 'og:title'));
+});
+
+test('une ancienne base qui répond « commencee » mène à la page lien', async () => {
+  const { res, html } = await visite(`/t/${JETON}`, (f, a) => ({ ok: true, etat: 'commencee', type: 'lien', invitant: { prenom: 'Léa' }, langue: 'fr', mot: null, pack: PACK }));
+  const ref = await visite(`/t/${JETON}`, (f, a) => ({ ok: true, etat: 'valide', type: 'lien', invitant: { prenom: 'Léa' }, langue: 'fr', mot: null, pack: PACK }));
+  assert.equal(res.status, 200);
+  assert.match(html, /data-state="valid"/);
+  assert.match(html, /data-channel="link"/);
+  assert.doesNotMatch(html, /déjà commencé|data-state="started"/);
+  assert.equal(titre(html), titre(ref.html));
 });
 
 for (const etat of ['expire', 'desactive', 'pleine', 'inconnu']) {
@@ -417,13 +425,6 @@ test('sans prénom : la story et la table commencée, dans les deux langues', as
   assert.match(en.html, /The person inviting you accepts or declines each request\./);
   assert.match(en.html, /Your request is sent<small>If the answer is yes, you play together\.<\/small>/);
   assert.doesNotMatch(en.html, /micka6|Someone|class="av"/i);
-  const commencee = (L) => (f, a) => ({ ok: true, etat: 'commencee', type: 'lien', invitant: anonyme(' '), langue: L, mot: null, pack: a.p_langue === 'fr' ? PACK : PACK_EN });
-  const cf = await visite(`/t/${JETON}`, commencee('fr'));
-  assert.match(cf.html, /<h1>La table a déjà commencé<\/h1><p class="sous">Installe Pacoo\u00a0: tu pourras demander à jouer à deux\.<\/p>/);
-  assert.equal(titre(cf.html), 'On t’invite à jouer · Pacoo');
-  const ce = await visite(`/t/${JETON}`, commencee('en'), { langue: 'en-US,en;q=0.9' });
-  assert.match(ce.html, /<h1>The table has already started<\/h1><p class="sous">Install Pacoo, and you can ask to play one-on-one\.<\/p>/);
-  for (const h of [cf.html, ce.html]) assert.doesNotMatch(h, /micka6|Quelqu|Someone|class="av"/i);
 });
 
 test('un prénom présent ne change rien, même si le pseudo est là', async () => {

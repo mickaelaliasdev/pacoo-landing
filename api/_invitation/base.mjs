@@ -42,6 +42,8 @@ export async function lireApercu(bases, jeton, langue, fetchImpl = fetch) {
     try {
       const apercu = await appeler(base, 'apercu_invitation', { p_jeton: jeton, p_langue: langue }, fetchImpl);
       if (apercu.ok !== true || typeof apercu.etat !== 'string') { panne = true; continue; }
+      // Une ancienne base peut encore répondre « commencee » : la table est ouverte, c'est un lien valide.
+      if (apercu.etat === 'commencee') apercu.etat = 'valide';
       if (apercu.etat !== 'inconnu') return { base, apercu };
     } catch {
       panne = true;

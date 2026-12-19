@@ -68,23 +68,23 @@ function tailleNom(titre) {
 }
 
 // ——— Le modèle : ce que la page montre, d'après l'aperçu. ———
-// page : lien | story | commencee | morte | panne ; state (mesure) : valid | started | dead | error.
+// page : lien | story | morte | panne ; state (mesure) : valid | dead | error.
 export function modele({ prefixe, jeton, langue, lecture, lectureOg, packs, base }) {
   const channelDuChemin = prefixe === 's' ? 'story' : 'link';
   const commun = { langue, jeton, posthog: base?.posthog || '' };
   if (!lecture || lecture.panne) return { ...commun, page: 'panne', state: 'error', channel: channelDuChemin, chemin: `/${prefixe}/${jeton}` };
   const a = lecture.apercu;
-  if (a.etat !== 'valide' && a.etat !== 'commencee') {
+  if (a.etat !== 'valide') {
     return { ...commun, page: 'morte', state: 'dead', channel: channelDuChemin, packs: (packs || []).slice(0, 3) };
   }
   const type = a.type === 'story' ? 'story' : a.type === 'qr' ? 'qr' : 'lien';
   const adresse = `${SITE}/${type === 'story' ? 's' : 't'}/${jeton}`;
-  const og = lectureOg?.apercu && (lectureOg.apercu.etat === 'valide' || lectureOg.apercu.etat === 'commencee') ? lectureOg.apercu : a;
+  const og = lectureOg?.apercu && (lectureOg.apercu.etat === 'valide') ? lectureOg.apercu : a;
   const ogLangue = a.langue === 'fr' || a.langue === 'en' ? a.langue : langue;
   return {
     ...commun,
-    page: a.etat === 'commencee' ? 'commencee' : type === 'story' ? 'story' : 'lien',
-    state: a.etat === 'commencee' ? 'started' : 'valid',
+    page: type === 'story' ? 'story' : 'lien',
+    state: 'valid',
     channel: type === 'story' ? 'story' : type === 'qr' ? 'qr' : 'link',
     adresse,
     prenom: prenomDe(a),
@@ -186,14 +186,6 @@ ${deux.length ? `<section class="tel"><h2>${T(m, 'webS.questions')}</h2><div cla
 <section class="tel bas">${badge(m)}${android(m)}</section></main>${credit(m)}`;
 }
 
-function corpsCommencee(m) {
-  return `${logo()}<main class="grille commencee">
-<section class="intro"><h1>${T(m, 'web.commencee.titre', { n: m.prenom })}</h1><p class="sous">${T(m, 'web.commencee.texte', { n: m.prenom })}</p></section>
-${scene(m, { eteint: true })}
-<section class="tel bas">${badge(m)}${android(m)}</section>
-<section class="ordi">${encadreQR(m)}</section></main>${credit(m)}`;
-}
-
 function corpsMorte(m) {
   const packs = m.packs.map((p, i) => `<div class="pk pk${i + 1}"><span>${esc(titrePack(p))}</span></div>`).join('');
   return `${logo()}<main class="simple morte">
@@ -224,7 +216,7 @@ function styleDynamique(m) {
 function balisesOg(m) {
   const lignes = [];
   const meta = (prop, val) => lignes.push(`<meta property="${prop}" content="${esc(val)}">`);
-  if (m.page === 'lien' || m.page === 'story' || m.page === 'commencee') {
+  if (m.page === 'lien' || m.page === 'story') {
     const L = m.og.langue;
     let titre = texte(L, 'partage.apercu.titre', { n: m.og.prenom, pack: m.og.pack });
     if (!m.og.pack || [...titre].length > 60) titre = texte(L, 'web.qui', { n: m.og.prenom });
@@ -253,12 +245,12 @@ function balisesOg(m) {
 
 function titreOnglet(m) {
   if (m.page === 'story') return texte(m.langue, 'webS.onglet', { n: m.prenom });
-  if (m.page === 'lien' || m.page === 'commencee') return texte(m.langue, 'web.t.onglet', { n: m.prenom });
+  if (m.page === 'lien') return texte(m.langue, 'web.t.onglet', { n: m.prenom });
   return `${texte(m.langue, m.page === 'morte' ? 'mort.titre' : 'web.panne.titre')} · Pacoo`;
 }
 
 export function rendre(m, nonce) {
-  const corps = { lien: corpsLien, story: corpsStory, commencee: corpsCommencee, morte: corpsMorte, panne: corpsPanne }[m.page](m);
+  const corps = { lien: corpsLien, story: corpsStory, morte: corpsMorte, panne: corpsPanne }[m.page](m);
   const banniere = m.adresse ? `app-id=${APP_ID}, app-argument=${m.adresse}` : `app-id=${APP_ID}`;
   const donnees = [
     ['page', m.page], ['channel', m.channel], ['state', m.state], ['lang', m.langue],
